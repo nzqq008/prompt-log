@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-08T13:42:38.806Z",
+  "updatedAt": "2026-12-08T14:05:01.037Z",
   "sessions": [
     {
       "id": "ag-6287e525-1f42-4197-aab8-d41aa77d754a",
@@ -13,16 +13,17 @@
       "model": "gemini-4-neon-medium",
       "date": "2026-12-08",
       "createdAt": "2026-12-08T01:27:13Z",
-      "updatedAt": "2026-12-08T13:40:04Z",
-      "publishedAt": "2026-12-08T13:42:38.804Z",
+      "updatedAt": "2026-12-08T14:00:48Z",
+      "publishedAt": "2026-12-08T14:05:01.035Z",
+      "publishedDate": "2026-12-08",
       "stats": {
-        "userMessages": 8,
-        "assistantMessages": 57,
-        "toolCalls": 86,
-        "thinkingBlocks": 32,
-        "totalTokens": 521705
+        "userMessages": 10,
+        "assistantMessages": 71,
+        "toolCalls": 119,
+        "thinkingBlocks": 37,
+        "totalTokens": 585524
       },
-      "redactionCount": 65
+      "redactionCount": 111
     }
   ]
 }
