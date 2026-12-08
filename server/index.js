@@ -91,12 +91,38 @@ app.get('/api/local/sessions', (_req, res) => {
     const all = [...ag.sessions, ...codex.sessions]
       .map((s) => {
         const pub = publishedMap.get(s.id);
+        let hasUpdates = false;
+        let newUserMessages = 0;
+        let newAssistantMessages = 0;
+
+        if (pub) {
+          const localTime = new Date(s.updatedAt || 0).getTime();
+          const pubTime = new Date(pub.updatedAt || 0).getTime();
+          newUserMessages = Math.max(
+            0,
+            (s.stats?.userMessages || 0) - (pub.stats?.userMessages || 0)
+          );
+          newAssistantMessages = Math.max(
+            0,
+            (s.stats?.assistantMessages || 0) - (pub.stats?.assistantMessages || 0)
+          );
+          hasUpdates =
+            localTime > pubTime + 1000 ||
+            newUserMessages > 0 ||
+            newAssistantMessages > 0;
+        }
+
         return {
           ...s,
           published: Boolean(pub),
           publishedAt: pub?.publishedAt || null,
+          publishedUpdatedAt: pub?.updatedAt || null,
           publishedTitle: pub?.title || null,
+          publishedSummary: pub?.summary || '',
           publishedTags: pub?.tags || null,
+          hasUpdates,
+          newUserMessages,
+          newAssistantMessages,
         };
       })
       .sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
@@ -193,11 +219,18 @@ app.post('/api/publish', (req, res) => {
       return res.status(400).json({ error: 'Missing source/sourceId or uploadedSession' });
     }
 
+    const existingPub = readPublishedIndex().sessions.find((s) => s.id === rawSession.id);
+
     const merged = {
       ...rawSession,
-      title: overrides.title?.trim() || rawSession.title,
-      summary: overrides.summary !== undefined ? overrides.summary.trim() : rawSession.summary,
-      tags: Array.isArray(overrides.tags) ? overrides.tags : rawSession.tags,
+      title: overrides.title?.trim() || existingPub?.title || rawSession.title,
+      summary:
+        overrides.summary !== undefined
+          ? overrides.summary.trim()
+          : existingPub?.summary || rawSession.summary,
+      tags: Array.isArray(overrides.tags)
+        ? overrides.tags
+        : existingPub?.tags || rawSession.tags,
       date: overrides.date || rawSession.date,
     };
 

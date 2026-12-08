@@ -3,6 +3,7 @@ import path from 'path';
 import { execFile } from 'child_process';
 import { promisify } from 'util';
 import { fileURLToPath } from 'url';
+import { toLocalDateString } from './parsers/common.js';
 
 const execFileAsync = promisify(execFile);
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -46,11 +47,13 @@ export function publishSession(session, redactionStats = null) {
   ensureDataDirs();
   const safeId = String(session.id).replace(/[^a-zA-Z0-9_-]/g, '_');
   const publishedAt = new Date().toISOString();
+  const publishedDate = toLocalDateString(publishedAt);
 
   const fullPayload = {
     ...session,
     id: safeId,
     publishedAt,
+    publishedDate,
     redactionStats: redactionStats || session.redactionStats || null,
   };
 
@@ -70,6 +73,7 @@ export function publishSession(session, redactionStats = null) {
     createdAt: fullPayload.createdAt,
     updatedAt: fullPayload.updatedAt,
     publishedAt,
+    publishedDate,
     stats: fullPayload.stats,
     redactionCount: redactionStats?.totalRedactions || 0,
   };
@@ -82,8 +86,6 @@ export function publishSession(session, redactionStats = null) {
   }
 
   indexData.sessions.sort((a, b) => {
-    const dateDiff = (b.date || '').localeCompare(a.date || '');
-    if (dateDiff !== 0) return dateDiff;
     return new Date(b.publishedAt || b.createdAt) - new Date(a.publishedAt || a.createdAt);
   });
 

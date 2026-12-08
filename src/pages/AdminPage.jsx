@@ -25,6 +25,17 @@ function todayStr() {
   ).padStart(2, '0')}`;
 }
 
+function formatShortDateTime(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  const hh = String(d.getHours()).padStart(2, '0');
+  const mm = String(d.getMinutes()).padStart(2, '0');
+  return `${m}-${day} ${hh}:${mm}`;
+}
+
 export default function AdminPage({ studioAvailable }) {
   const [config, setConfig] = useState(null);
   const [sourcesInfo, setSourcesInfo] = useState(null);
@@ -108,7 +119,7 @@ export default function AdminPage({ studioAvailable }) {
       if (!res.ok) throw new Error(json.error || '预览加载失败');
       setPreviewData(json);
       setEditTitle(item.publishedTitle || json.session.title || '');
-      setEditSummary(json.session.summary || '');
+      setEditSummary(item.publishedSummary || json.session.summary || '');
       setEditTags((item.publishedTags || json.session.tags || []).join(', '));
       setEditDate(json.session.date || todayStr());
     } catch (err) {
@@ -181,7 +192,9 @@ export default function AdminPage({ studioAvailable }) {
       if (!res.ok) throw new Error(json.error || '发布失败');
 
       showToast('success', '已保存到站点数据！点击上方「一键推送到 GitHub」即可上线。');
-      setActiveItem((prev) => (prev ? { ...prev, published: true, id: json.published.id } : prev));
+      setActiveItem((prev) =>
+        prev ? { ...prev, published: true, hasUpdates: false, id: json.published.id } : prev
+      );
       await loadAll();
     } catch (err) {
       showToast('error', err.message);
@@ -226,12 +239,41 @@ export default function AdminPage({ studioAvailable }) {
     }
   };
 
+  const updatedSessions = useMemo(
+    () => sessions.filter((s) => s.published && s.hasUpdates),
+    [sessions]
+  );
+
+  const handleSyncAllUpdates = async () => {
+    if (updatedSessions.length === 0) return;
+    setPublishing(true);
+    let okCount = 0;
+    try {
+      for (const item of updatedSessions) {
+        const res = await fetch('/api/publish', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ source: item.source, sourceId: item.sourceId }),
+        });
+        if (res.ok) okCount += 1;
+      }
+      showToast(
+        'success',
+        `已同步 ${okCount}/${updatedSessions.length} 条有新追加的对话，点击上方「一键推送到 GitHub」即可更新公开网页。`
+      );
+      await loadAll();
+    } finally {
+      setPublishing(false);
+    }
+  };
+
   const filteredSessions = useMemo(() => {
     const today = todayStr();
     const q = query.trim().toLowerCase();
     return sessions.filter((s) => {
       if (sourceFilter !== 'all' && s.source !== sourceFilter) return false;
       if (tab === 'today' && s.date !== today) return false;
+      if (tab === 'updates' && !(s.published && s.hasUpdates)) return false;
       if (tab === 'unpublished' && s.published) return false;
       if (tab === 'published' && !s.published) return false;
       if (!q) return true;
@@ -359,6 +401,10 @@ export default function AdminPage({ studioAvailable }) {
                 {[
                   { k: 'all', l: '全部' },
                   { k: 'today', l: '今天' },
+                  {
+                    k: 'updates',
+                    l: updatedSessions.length > 0 ? `有新追加 (${updatedSessions.length})` : '有新追加',
+                  },
                   { k: 'unpublished', l: '未发布' },
                   { k: 'published', l: '已发布' },
                 ].map((t) => (
@@ -385,6 +431,23 @@ export default function AdminPage({ studioAvailable }) {
                 <option value="codex">Codex</option>
               </select>
             </div>
+
+            {updatedSessions.length > 0 && (
+              <div className="flex items-center justify-between gap-2 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
+                <span className="text-xs text-amber-900 font-medium">
+                  发现 {updatedSessions.length} 条已发布对话有新追加内容
+                </span>
+                <button
+                  type="button"
+                  disabled={publishing}
+                  onClick={handleSyncAllUpdates}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-600 text-white text-xs font-medium hover:bg-amber-700 disabled:opacity-50 shrink-0"
+                >
+                  <RefreshCw className="w-3 h-3" />
+                  一键全部同步
+                </button>
+              </div>
+            )}
 
             {checkedIds.size > 0 && (
               <div className="flex items-center justify-between bg-indigo-50 border border-indigo-200 rounded-xl px-3 py-2">
@@ -439,19 +502,27 @@ export default function AdminPage({ studioAvailable }) {
                               {item.date}
                             </span>
                           </div>
-                          {item.published && (
-                            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded-full">
-                              <CheckCircle2 className="w-3 h-3" />
-                              已发布
-                            </span>
-                          )}
+                          <div className="flex items-center gap-1">
+                            {item.published && item.hasUpdates && (
+                              <span className="inline-flex items-center gap-1 text-[11px] font-medium text-amber-800 bg-amber-100 px-1.5 py-0.5 rounded-full">
+                                有新追加
+                                {item.newUserMessages > 0 ? ` +${item.newUserMessages}问` : ''}
+                              </span>
+                            )}
+                            {item.published && !item.hasUpdates && (
+                              <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded-full">
+                                <CheckCircle2 className="w-3 h-3" />
+                                已发布
+                              </span>
+                            )}
+                          </div>
                         </div>
                         <div className="text-xs font-semibold text-slate-800 line-clamp-2 leading-snug">
                           {item.publishedTitle || item.title}
                         </div>
-                        <div className="text-[11px] text-slate-400 mt-1 flex items-center gap-2.5">
+                        <div className="text-[11px] text-slate-400 mt-1 flex flex-wrap items-center gap-2.5">
+                          <span>更新于 {formatShortDateTime(item.updatedAt)}</span>
                           <span>{item.stats?.userMessages || 0} 问 / {item.stats?.assistantMessages || 0} 答</span>
-                          <span>{item.stats?.toolCalls || 0} 工具</span>
                           {item.model && <span className="font-mono truncate">{item.model}</span>}
                         </div>
                       </div>
@@ -514,6 +585,8 @@ export default function AdminPage({ studioAvailable }) {
                       <Send className="w-3.5 h-3.5" />
                       {publishing
                         ? '保存中...'
+                        : activeItem.hasUpdates
+                        ? '同步追加新内容'
                         : activeItem.published
                         ? '更新已发布内容'
                         : '发布到站点'}

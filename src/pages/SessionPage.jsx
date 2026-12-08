@@ -2,7 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
-  Calendar,
+  Clock,
+  UploadCloud,
   Check,
   Share2,
   Brain,
@@ -11,6 +12,18 @@ import {
 } from 'lucide-react';
 import SourceBadge from '../components/SourceBadge';
 import MessageView from '../components/MessageView';
+
+function formatDateTime(iso) {
+  if (!iso) return '未知';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '未知';
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  const hh = String(d.getHours()).padStart(2, '0');
+  const mm = String(d.getMinutes()).padStart(2, '0');
+  return `${y}-${m}-${day} ${hh}:${mm}`;
+}
 
 export default function SessionPage() {
   const { id } = useParams();
@@ -116,10 +129,16 @@ export default function SessionPage() {
               {session.model}
             </span>
           )}
-          <span className="inline-flex items-center gap-1 text-xs text-slate-500">
-            <Calendar className="w-3.5 h-3.5" />
-            {session.date}
+          <span className="inline-flex items-center gap-1 text-xs text-slate-600">
+            <Clock className="w-3.5 h-3.5 text-indigo-500" />
+            对话最近更新：{formatDateTime(session.updatedAt || session.createdAt)}
           </span>
+          {session.publishedAt && (
+            <span className="inline-flex items-center gap-1 text-xs text-slate-400">
+              <UploadCloud className="w-3.5 h-3.5" />
+              推送时间：{formatDateTime(session.publishedAt)}
+            </span>
+          )}
           {session.redactionStats?.totalRedactions > 0 && (
             <span className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
               <ShieldCheck className="w-3.5 h-3.5" />
