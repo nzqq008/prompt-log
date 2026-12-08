@@ -29,8 +29,8 @@ npm run studio
 > Windows PowerShell 如果提示 `npm.ps1` 被执行策略拦截，请使用 `npm.cmd run studio`。
 
 启动后打开浏览器访问：
-- 公开效果预览：`http://localhost:5173/`
-- 本地管理台：`http://localhost:5173/#/admin`
+- 公开效果预览：`http://localhost:5180/`
+- 本地管理台：`http://localhost:5180/#/admin`
 
 ### 3. 关联 GitHub 仓库并开启 GitHub Pages
 
@@ -51,7 +51,7 @@ git push -u origin main
 
 ## 日常使用流程
 
-1. 运行 `npm.cmd run studio`，打开 `http://localhost:5173/#/admin`。
+1. 运行 `npm.cmd run studio`，打开 `http://localhost:5180/#/admin`。
 2. 切换到「今天」或「未发布」，点击预览对话并检查脱敏数量，编辑标题/摘要/标签。
 3. 点击「发布到站点」（或勾选多条后「批量发布」）。
 4. 点击顶部「一键推送到 GitHub」，等待 Actions 自动更新网页。
