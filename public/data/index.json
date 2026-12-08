@@ -1,6 +1,30 @@
 {
-  "updatedAt": "2026-12-08T14:05:01.037Z",
+  "updatedAt": "2026-12-08T16:39:34.797Z",
   "sessions": [
+    {
+      "id": "ag-575a8e4f-db42-4abf-a379-20631ccd100a",
+      "source": "antigravity",
+      "sourceId": "575a8e4f-db42-4abf-a379-20631ccd100a",
+      "title": "项目里的这个系统是面向微积分的智能体AI教学系统，系统里涉及两个学生profile。一是模拟学生自身的底层profile，决定了…",
+      "summary": "",
+      "tags": [
+        "Antigravity"
+      ],
+      "model": "gemini-4-neon-medium",
+      "date": "2026-12-08",
+      "createdAt": "2026-12-08T14:44:06Z",
+      "updatedAt": "2026-12-08T15:59:03Z",
+      "publishedAt": "2026-12-08T16:39:34.794Z",
+      "publishedDate": "2026-12-09",
+      "stats": {
+        "userMessages": 3,
+        "assistantMessages": 21,
+        "toolCalls": 36,
+        "thinkingBlocks": 15,
+        "totalTokens": 245180
+      },
+      "redactionCount": 138
+    },
     {
       "id": "ag-6287e525-1f42-4197-aab8-d41aa77d754a",
       "source": "antigravity",
