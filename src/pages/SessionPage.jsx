@@ -8,7 +8,6 @@ import {
   Brain,
   Wrench,
   ShieldCheck,
-  ChevronsDownUp,
 } from 'lucide-react';
 import SourceBadge from '../components/SourceBadge';
 import MessageView from '../components/MessageView';
@@ -19,10 +18,8 @@ export default function SessionPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [copied, setCopied] = useState(false);
-  const [showThinking, setShowThinking] = useState(true);
-  const [showTools, setShowTools] = useState(true);
-  const [expandAllKey, setExpandAllKey] = useState(0);
-  const [expandAll, setExpandAll] = useState(false);
+  const [showThinking, setShowThinking] = useState(false);
+  const [showTools, setShowTools] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -160,11 +157,11 @@ export default function SessionPage() {
             className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
               showThinking
                 ? 'bg-amber-50 border-amber-200 text-amber-800'
-                : 'bg-slate-50 border-slate-200 text-slate-500'
+                : 'bg-slate-50 border-slate-200 text-slate-500 hover:bg-slate-100'
             }`}
           >
             <Brain className="w-3.5 h-3.5" />
-            {showThinking ? '显示思考过程' : '已隐藏思考过程'}
+            {showThinking ? '思考过程：已展开' : '显示思考过程'}
           </button>
 
           <button
@@ -173,36 +170,23 @@ export default function SessionPage() {
             className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
               showTools
                 ? 'bg-sky-50 border-sky-200 text-sky-800'
-                : 'bg-slate-50 border-slate-200 text-slate-500'
+                : 'bg-slate-50 border-slate-200 text-slate-500 hover:bg-slate-100'
             }`}
           >
             <Wrench className="w-3.5 h-3.5" />
-            {showTools ? '显示工具调用' : '已隐藏工具调用'}
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              setExpandAll((v) => !v);
-              setExpandAllKey((k) => k + 1);
-            }}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border bg-white border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors"
-          >
-            <ChevronsDownUp className="w-3.5 h-3.5" />
-            {expandAll ? '默认折叠过程块' : '默认展开过程块'}
+            {showTools ? '工具调用：已展开' : '显示工具调用与输出'}
           </button>
         </div>
       </header>
 
       {/* Conversation Stream */}
-      <div key={expandAllKey} className="space-y-4">
+      <div className="space-y-4">
         {(session.messages || []).map((msg) => (
           <MessageView
             key={msg.id}
             message={msg}
             showThinking={showThinking}
             showTools={showTools}
-            expandDetailsByDefault={expandAll}
           />
         ))}
       </div>

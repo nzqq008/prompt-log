@@ -573,7 +573,7 @@ export default function AdminPage({ studioAvailable }) {
               {/* Live Redacted Preview */}
               <div className="p-4 overflow-y-auto space-y-3.5 flex-1 bg-slate-50/40">
                 {(previewData.session.messages || []).map((msg) => (
-                  <MessageView key={msg.id} message={msg} showThinking showTools />
+                  <MessageView key={msg.id} message={msg} />
                 ))}
               </div>
             </div>
