@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-09T00:13:31.903Z",
+  "updatedAt": "2026-12-09T00:20:07.327Z",
   "sessions": [
     {
       "id": "ag-575a8e4f-db42-4abf-a379-20631ccd100a",
@@ -24,30 +24,6 @@
         "totalTokens": 738192
       },
       "redactionCount": 144
-    },
-    {
-      "id": "ag-6287e525-1f42-4197-aab8-d41aa77d754a",
-      "source": "antigravity",
-      "sourceId": "6287e525-1f42-4197-aab8-d41aa77d754a",
-      "title": "你是否可以做一个系统，我可以每天选择性的上传antigravity/codex的对话记录，并通过github网页的形式share…",
-      "summary": "",
-      "tags": [
-        "Antigravity"
-      ],
-      "model": "gemini-4-neon-medium",
-      "date": "2026-12-08",
-      "createdAt": "2026-12-08T01:27:13Z",
-      "updatedAt": "2026-12-08T14:00:48Z",
-      "publishedAt": "2026-12-08T14:05:01.035Z",
-      "publishedDate": "2026-12-08",
-      "stats": {
-        "userMessages": 10,
-        "assistantMessages": 71,
-        "toolCalls": 119,
-        "thinkingBlocks": 37,
-        "totalTokens": 585524
-      },
-      "redactionCount": 111
     }
   ]
 }
