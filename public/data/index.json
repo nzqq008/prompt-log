@@ -1,6 +1,30 @@
 {
-  "updatedAt": "2026-12-10T01:06:29.276Z",
+  "updatedAt": "2026-12-10T01:20:19.942Z",
   "sessions": [
+    {
+      "id": "ag-e7c9f4e2-d7b6-4a99-a1b6-9483dea3e7e1",
+      "source": "antigravity",
+      "sourceId": "e7c9f4e2-d7b6-4a99-a1b6-9483dea3e7e1",
+      "title": "请帮我整理Conversational Learning Diagnosis via Reasoning Multi-Turn …",
+      "summary": "",
+      "tags": [
+        "Antigravity"
+      ],
+      "model": "gemini-4-neon-medium",
+      "date": "2026-12-09",
+      "createdAt": "2026-12-09T11:13:39Z",
+      "updatedAt": "2026-12-10T01:10:31Z",
+      "publishedAt": "2026-12-10T01:20:19.940Z",
+      "publishedDate": "2026-12-10",
+      "stats": {
+        "userMessages": 11,
+        "assistantMessages": 18,
+        "toolCalls": 29,
+        "thinkingBlocks": 17,
+        "totalTokens": 216184
+      },
+      "redactionCount": 116
+    },
     {
       "id": "ag-e6cbe999-be6b-46a3-bed9-c2dbc0e7ced4",
       "source": "antigravity",
