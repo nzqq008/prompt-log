@@ -1,6 +1,30 @@
 {
-  "updatedAt": "2026-12-09T00:48:22.376Z",
+  "updatedAt": "2026-12-10T01:06:29.276Z",
   "sessions": [
+    {
+      "id": "ag-e6cbe999-be6b-46a3-bed9-c2dbc0e7ced4",
+      "source": "antigravity",
+      "sourceId": "e6cbe999-be6b-46a3-bed9-c2dbc0e7ced4",
+      "title": "关于系统中微积分知识点图的先修关系，你怎么确定这个是对的呢",
+      "summary": "",
+      "tags": [
+        "Antigravity"
+      ],
+      "model": "gemini-4-neon-medium",
+      "date": "2026-12-09",
+      "createdAt": "2026-12-09T12:24:13Z",
+      "updatedAt": "2026-12-10T01:01:36Z",
+      "publishedAt": "2026-12-10T01:06:29.273Z",
+      "publishedDate": "2026-12-10",
+      "stats": {
+        "userMessages": 8,
+        "assistantMessages": 43,
+        "toolCalls": 73,
+        "thinkingBlocks": 30,
+        "totalTokens": 297522
+      },
+      "redactionCount": 49
+    },
     {
       "id": "ag-575a8e4f-db42-4abf-a379-20631ccd100a",
       "source": "antigravity",
