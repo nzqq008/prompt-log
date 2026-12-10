@@ -15,6 +15,7 @@ import {
   loadCodexSession,
   parseCodexJsonl,
 } from './parsers/codex.js';
+import { computeSessionStats, groupMessagesIntoTurns } from './parsers/common.js';
 import { createRedactor } from './redactor.js';
 import {
   readPublishedIndex,
@@ -98,13 +99,14 @@ app.get('/api/local/sessions', (_req, res) => {
         if (pub) {
           const localTime = new Date(s.updatedAt || 0).getTime();
           const pubTime = new Date(pub.updatedAt || 0).getTime();
+          const baselineStats = pub.sourceStats || pub.stats || {};
           newUserMessages = Math.max(
             0,
-            (s.stats?.userMessages || 0) - (pub.stats?.userMessages || 0)
+            (s.stats?.userMessages || 0) - (baselineStats.userMessages || 0)
           );
           newAssistantMessages = Math.max(
             0,
-            (s.stats?.assistantMessages || 0) - (pub.stats?.assistantMessages || 0)
+            (s.stats?.assistantMessages || 0) - (baselineStats.assistantMessages || 0)
           );
           hasUpdates =
             localTime > pubTime + 1000 ||
@@ -120,6 +122,8 @@ app.get('/api/local/sessions', (_req, res) => {
           publishedTitle: pub?.title || null,
           publishedSummary: pub?.summary || '',
           publishedTags: pub?.tags || null,
+          publishedSelectedTurns: pub?.selectedTurnIndices || null,
+          publishedTotalTurns: pub?.totalSourceTurns || null,
           hasUpdates,
           newUserMessages,
           newAssistantMessages,
@@ -205,7 +209,14 @@ app.get('/api/published', (_req, res) => {
 
 app.post('/api/publish', (req, res) => {
   try {
-    const { source, sourceId, uploadedSession, overrides = {}, redaction } = req.body || {};
+    const {
+      source,
+      sourceId,
+      uploadedSession,
+      overrides = {},
+      redaction,
+      selectedTurnIndices,
+    } = req.body || {};
     const config = loadConfig();
     let rawSession;
 
@@ -220,6 +231,25 @@ app.post('/api/publish', (req, res) => {
     }
 
     const existingPub = readPublishedIndex().sessions.find((s) => s.id === rawSession.id);
+    const allTurns = groupMessagesIntoTurns(rawSession.messages);
+    const totalSourceTurns = allTurns.length;
+    const sourceStats = rawSession.stats;
+
+    let finalMessages = rawSession.messages;
+    let finalSelectedTurns = null;
+
+    if (Array.isArray(selectedTurnIndices)) {
+      const validSet = new Set(
+        selectedTurnIndices
+          .map((n) => Number(n))
+          .filter((n) => Number.isInteger(n) && n >= 0 && n < totalSourceTurns)
+      );
+      if (validSet.size === 0 && totalSourceTurns > 0) {
+        return res.status(400).json({ error: '请至少选择 1 轮对话再发布' });
+      }
+      finalSelectedTurns = Array.from(validSet).sort((a, b) => a - b);
+      finalMessages = finalSelectedTurns.flatMap((idx) => allTurns[idx].messages);
+    }
 
     const merged = {
       ...rawSession,
@@ -232,6 +262,13 @@ app.post('/api/publish', (req, res) => {
         ? overrides.tags
         : existingPub?.tags || rawSession.tags,
       date: overrides.date || rawSession.date,
+      messages: finalMessages,
+      stats: Array.isArray(selectedTurnIndices)
+        ? computeSessionStats(finalMessages, rawSession.stats?.totalTokens || 0)
+        : rawSession.stats,
+      sourceStats,
+      selectedTurnIndices: finalSelectedTurns,
+      totalSourceTurns,
     };
 
     const redactor = createRedactor({ ...config.redaction, ...(redaction || {}) });

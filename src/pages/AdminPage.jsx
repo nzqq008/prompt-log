@@ -36,6 +36,24 @@ function formatShortDateTime(iso) {
   return `${m}-${day} ${hh}:${mm}`;
 }
 
+function groupMessagesIntoTurns(messages) {
+  const turns = [];
+  let current = null;
+  for (const msg of messages || []) {
+    if (msg.role === 'user') {
+      current = { index: turns.length, messages: [msg] };
+      turns.push(current);
+    } else {
+      if (!current) {
+        current = { index: turns.length, messages: [] };
+        turns.push(current);
+      }
+      current.messages.push(msg);
+    }
+  }
+  return turns;
+}
+
 export default function AdminPage({ studioAvailable }) {
   const [config, setConfig] = useState(null);
   const [sourcesInfo, setSourcesInfo] = useState(null);
@@ -58,6 +76,7 @@ export default function AdminPage({ studioAvailable }) {
   const [editSummary, setEditSummary] = useState('');
   const [editTags, setEditTags] = useState('');
   const [editDate, setEditDate] = useState('');
+  const [selectedTurns, setSelectedTurns] = useState(new Set());
   const [publishing, setPublishing] = useState(false);
   const [toast, setToast] = useState(null);
 
@@ -122,6 +141,18 @@ export default function AdminPage({ studioAvailable }) {
       setEditSummary(item.publishedSummary || json.session.summary || '');
       setEditTags((item.publishedTags || json.session.tags || []).join(', '));
       setEditDate(json.session.date || todayStr());
+
+      const turns = groupMessagesIntoTurns(json.session.messages);
+      if (Array.isArray(item.publishedSelectedTurns) && item.publishedSelectedTurns.length > 0) {
+        const nextSet = new Set(item.publishedSelectedTurns);
+        const prevTotal = item.publishedTotalTurns ?? turns.length;
+        for (let i = prevTotal; i < turns.length; i += 1) {
+          nextSet.add(i);
+        }
+        setSelectedTurns(nextSet);
+      } else {
+        setSelectedTurns(new Set(turns.map((t) => t.index)));
+      }
     } catch (err) {
       showToast('error', err.message);
     } finally {
@@ -155,6 +186,8 @@ export default function AdminPage({ studioAvailable }) {
       setEditSummary('');
       setEditTags((json.session.tags || []).join(', '));
       setEditDate(json.session.date || todayStr());
+      const turns = groupMessagesIntoTurns(json.session.messages);
+      setSelectedTurns(new Set(turns.map((t) => t.index)));
       showToast('success', `已解析 ${file.name}，确认后点击「发布到站点」即可`);
     } catch (err) {
       showToast('error', err.message);
@@ -163,8 +196,26 @@ export default function AdminPage({ studioAvailable }) {
     }
   };
 
+  const previewTurns = useMemo(
+    () => groupMessagesIntoTurns(previewData?.session?.messages || []),
+    [previewData]
+  );
+
+  const toggleTurn = (turnIdx) => {
+    setSelectedTurns((prev) => {
+      const next = new Set(prev);
+      if (next.has(turnIdx)) next.delete(turnIdx);
+      else next.add(turnIdx);
+      return next;
+    });
+  };
+
   const handlePublishSingle = async () => {
     if (!activeItem || !previewData) return;
+    if (previewTurns.length > 0 && selectedTurns.size === 0) {
+      showToast('error', '请至少勾选 1 轮对话再发布');
+      return;
+    }
     setPublishing(true);
     try {
       const tags = editTags
@@ -172,14 +223,18 @@ export default function AdminPage({ studioAvailable }) {
         .map((t) => t.trim())
         .filter(Boolean);
 
+      const selectedTurnIndices = Array.from(selectedTurns).sort((a, b) => a - b);
+
       const body = activeItem.isUploaded
         ? {
             uploadedSession: previewData.session,
+            selectedTurnIndices,
             overrides: { title: editTitle, summary: editSummary, tags, date: editDate },
           }
         : {
             source: activeItem.source,
             sourceId: activeItem.sourceId,
+            selectedTurnIndices,
             overrides: { title: editTitle, summary: editSummary, tags, date: editDate },
           };
 
@@ -191,9 +246,21 @@ export default function AdminPage({ studioAvailable }) {
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || '发布失败');
 
-      showToast('success', '已保存到站点数据！点击上方「一键推送到 GitHub」即可上线。');
+      showToast(
+        'success',
+        `已保存选中的 ${selectedTurnIndices.length}/${previewTurns.length} 轮对话！点击上方「一键推送到 GitHub」即可上线。`
+      );
       setActiveItem((prev) =>
-        prev ? { ...prev, published: true, hasUpdates: false, id: json.published.id } : prev
+        prev
+          ? {
+              ...prev,
+              published: true,
+              hasUpdates: false,
+              publishedSelectedTurns: selectedTurnIndices,
+              publishedTotalTurns: previewTurns.length,
+              id: json.published.id,
+            }
+          : prev
       );
       await loadAll();
     } catch (err) {
@@ -643,11 +710,83 @@ export default function AdminPage({ studioAvailable }) {
                 </div>
               </div>
 
-              {/* Live Redacted Preview */}
-              <div className="p-4 overflow-y-auto space-y-3.5 flex-1 bg-slate-50/40">
-                {(previewData.session.messages || []).map((msg) => (
-                  <MessageView key={msg.id} message={msg} />
-                ))}
+              {/* Turn Selection Toolbar */}
+              {previewTurns.length > 0 && (
+                <div className="px-4 py-2 border-b border-slate-200/80 bg-white flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <span className="text-slate-600">
+                    选择要上传的对话轮次：
+                    <strong className="text-indigo-700 ml-1">
+                      已选 {selectedTurns.size} / {previewTurns.length} 轮
+                    </strong>
+                    <span className="text-slate-400 ml-2">（未勾选的轮次不会上传到 GitHub）</span>
+                  </span>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedTurns(new Set(previewTurns.map((t) => t.index)))}
+                      className="px-2 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium"
+                    >
+                      全选
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedTurns(new Set())}
+                      className="px-2 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium"
+                    >
+                      全不选
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {/* Live Redacted Preview by Turn */}
+              <div className="p-4 overflow-y-auto space-y-4 flex-1 bg-slate-50/40">
+                {previewTurns.map((turn) => {
+                  const checked = selectedTurns.has(turn.index);
+                  const isNewTurn =
+                    activeItem.published &&
+                    typeof activeItem.publishedTotalTurns === 'number' &&
+                    turn.index >= activeItem.publishedTotalTurns;
+
+                  return (
+                    <div
+                      key={turn.index}
+                      className={`rounded-2xl border p-3 transition-all ${
+                        checked
+                          ? 'bg-white/70 border-slate-200/90'
+                          : 'bg-slate-100/70 border-dashed border-slate-300 opacity-50'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2 mb-2.5 pb-2 border-b border-slate-100">
+                        <label className="inline-flex items-center gap-2 cursor-pointer select-none">
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={() => toggleTurn(turn.index)}
+                            className="rounded border-slate-300 text-indigo-600"
+                          />
+                          <span className="text-xs font-semibold text-slate-700">
+                            第 {turn.index + 1} 轮
+                          </span>
+                          {isNewTurn && (
+                            <span className="text-[11px] px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-medium">
+                              新增
+                            </span>
+                          )}
+                        </label>
+                        <span className="text-[11px] text-slate-400">
+                          {checked ? '将发布此轮' : '已跳过（不上传）'}
+                        </span>
+                      </div>
+
+                      <div className="space-y-3">
+                        {turn.messages.map((msg) => (
+                          <MessageView key={msg.id} message={msg} />
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             </div>
           ) : null}

@@ -75,6 +75,9 @@ export function publishSession(session, redactionStats = null) {
     publishedAt,
     publishedDate,
     stats: fullPayload.stats,
+    sourceStats: fullPayload.sourceStats || fullPayload.stats,
+    selectedTurnIndices: fullPayload.selectedTurnIndices || null,
+    totalSourceTurns: fullPayload.totalSourceTurns || null,
     redactionCount: redactionStats?.totalRedactions || 0,
   };
 

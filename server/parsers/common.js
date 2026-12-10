@@ -68,3 +68,23 @@ export function tryParseJson(str) {
   }
   return str;
 }
+
+export function groupMessagesIntoTurns(messages) {
+  const turns = [];
+  let current = null;
+
+  for (const msg of messages || []) {
+    if (msg.role === 'user') {
+      current = { index: turns.length, messages: [msg] };
+      turns.push(current);
+    } else {
+      if (!current) {
+        current = { index: turns.length, messages: [] };
+        turns.push(current);
+      }
+      current.messages.push(msg);
+    }
+  }
+
+  return turns;
+}
