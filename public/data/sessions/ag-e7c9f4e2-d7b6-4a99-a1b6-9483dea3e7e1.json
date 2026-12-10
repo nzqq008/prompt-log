@@ -9,14 +9,14 @@
   ],
   "model": "gemini-4-neon-medium",
   "createdAt": "2026-12-09T11:13:39Z",
-  "updatedAt": "2026-12-10T01:24:22Z",
+  "updatedAt": "2026-12-10T01:34:35Z",
   "date": "2026-12-09",
   "stats": {
-    "userMessages": 12,
-    "assistantMessages": 20,
-    "toolCalls": 33,
-    "thinkingBlocks": 19,
-    "totalTokens": 227181
+    "userMessages": 13,
+    "assistantMessages": 22,
+    "toolCalls": 36,
+    "thinkingBlocks": 21,
+    "totalTokens": 235591
   },
   "messages": [
     {
@@ -758,9 +758,75 @@
       "model": "gemini-4-neon-medium",
       "content": "**不仅有人在做，而且这正是 2024–2026 年 AAAI / ACL / LAK / AIED / EDM 的核心主赛道之一。** 学术界已经普遍达成共识：纯黑盒 LLM 聊天机器人容易“盲目给答案”“前后诊断矛盾”“不知何时收手”，因此最新趋势正是**“显式认知建模 + LLM 对话教学”**的融合。\n\n下面按技术路线给你整理一批**最相关、可查证的代表性系统与论文**（你可以直接拿去做文献调研和写 Related Work）：\n\n---\n\n### 一、正在做“显式认知建模 + 教学融合”的代表工作\n\n#### 1. 显式 BKT / 概率编排 + LLM 对话教学（和你最接近的赛道）\n- **ES-LLMs / *From Untamed Black Box to Interpretable Pedagogical Orchestration***（arXiv:2603.23990，2026）\n  - **做法**：把“教学决策”和“语言表达”彻底解耦——底层用可解释的 **BKT 学生模型**驱动一个确定性的**教学策略编排器（Orchestrator）**决定支架、提示与评测动作，LLM 只负责把决策渲染成自然语言回复，防止“过度帮忙”。\n- **OATutor + LLM 扩展 / Logic-Muse ITS**（2024–2025）\n  - **做法**：在传统 **BKT / 贝叶斯网络** 的开放学习者模型（Open Learner Model, OLM）之上接入 LLM，由 BKT 维护透明的知识点掌握度，由 LLM 负责动态生成提示、支架或自动构建冷启动贝叶斯网络结构。\n- **EduLoop-Agent**（2025–2026）\n  - **做法**：构建“神经认知诊断（NCD）$\\rightarrow$ 自适应选题（CAT）$\\rightarrow$ LLM 个性化反馈”的闭环框架。\n\n#### 2. 对话式显式知识追踪（Dialogue KT，偏“从对话中显式建模”）\n- **LLMKT** — *Exploring Knowledge Tracing in Tutor-Student Dialogues using LLMs*（Scarlatos, Baker, & Lan，arXiv:2409.16490，LAK 2025）\n  - **做法**：用 LLM 从开放式师生对话中逐轮抽取知识点（KC）和学生回复正误，从而在开放对话里跑显式知识追踪。\n- ***Interpretable Difficulty-Aware Knowledge Tracing in Tutor-Student Dialog\n<truncated 904 bytes>\n鼻祖（写 Related Work 必引）\n- **ALEKS**（基于知识空间理论 KST 的先修图谱建模 + 自适应教学）\n- **Cognitive Tutor**（CMU，基于 BKT 的经典认知建模辅导系统）\n- **Andes**（基于动态贝叶斯网络的物理辅导系统）\n\n---\n\n### 二、这对你来说是好消息还是坏消息？\n\n**其实是极好的消息**：\n1. 像 `arXiv:2603.23990`（BKT + 确定性教学编排 + LLM 渲染）和 `arXiv:2605.01097`（对话 IRT）能在 2026 年顶会/arXiv 密集涌现，说明**你的整体技术方向完全踩在主流前沿上，不是闭门造车**；\n2. 同时，拿你的“4 模块精简闭环”和这些**最接近的 2025–2026 竞品**逐项对比，你手里依然握着**非常清晰的差异化空位**：\n\n| 对比维度 | LLMKT / 对话 IRT (2025–2026) | ES-LLMs (arXiv:2603.23990, 2026) | ParLD / DeepTutor (2026) | **你的 4 模块闭环** |\n|---|---|---|---|---|\n| 认知表示 | 点估计掌握度 / IRT $\\theta$ | 标准 BKT 掌握度 | 纯自然语言文本 | **Beta-BKT（掌握度 + 显式不确定度 $u$）+ 开放世界误解概率 $p$** |\n| 跨知识点推理 | 局部/独立 KC | 独立 KC | 局部/单题为主 | **先修 DAG 图谱外推（带已确认误解护栏）** |\n| 主动信息采集 | 无（被动追踪） | 仅基于规则做常规评测 | 无（被动等学生说） | **基于不确定度 $u$ × 图谱杠杆的 EVI 非侵入式主动探测** |\n| 课后状态闭环 | 仅观测更新 | 策略编排，无显式课后转移复核 | 语义反思，无概率校准 | **课前滤波 + 课后受控转移 + 跨轮 `pending_verify` 实测复核** |\n\n**一句话看清你的生态位**：\n最接近你的 `ES-LLMs` 做了“BKT + 确定性教学编排 + LLM”，但仍停留在**独立技能点的被动 BKT**；而你往前多迈了最关键的一步——**引入“认知不确定度 $u$ + 先修 DAG 外推 + 护栏下的 EVI 主动探测”**，让系统在稀疏对话中不仅“管得住怎么教”，还能“主动、高效地摸清全局盲区”。",
       "thinking": "Discovered highly relevant 2024–2026 literature, specifically work decoupling decision-making from linguistic rendering via interpretable student models and deterministic orchestrators. Evaluating how this separation of pedagogical logic and surface-text generation applies to the broader architecture.\n\nLiterature from recent conferences confirms this architecture aligns directly with current research trends merging Item Response Theory and Bayesian Knowledge Tracing with LLM dialogue agents. Initially suspected to be a fringe design, the convergence of turn-by-turn verifiers and decoupled pedagogical logic validates the approach as a primary focus in contemporary educational technology."
+    },
+    {
+      "id": "m-66",
+      "role": "user",
+      "timestamp": "2026-12-10T01:34:18Z",
+      "content": "有人做多知识点的建模吗"
+    },
+    {
+      "id": "m-67",
+      "role": "assistant",
+      "timestamp": "2026-12-10T01:34:18Z",
+      "model": "gemini-4-neon-medium",
+      "content": "",
+      "thinking": "Investigating research landscape for multi-knowledge-component modeling, particularly examining whether traditional cognitive diagnosis models and modern conversational tutors utilize prerequisite graphs and knowledge component structures. Initial assumption leans toward heavy reliance on single-concept tagging in legacy datasets, but recent educational framework designs increasingly incorporate multi-KC dependency mapping. Evaluating recent advancements to differentiate classical knowledge tracing methodologies from emerging multi-concept LLM approaches.",
+      "toolCalls": [
+        {
+          "callId": "tc-0",
+          "name": "update_focus",
+          "args": {
+            "focus": "Searching multi-KC and prerequisite graph modeling in tutoring systems"
+          }
+        },
+        {
+          "callId": "tc-1",
+          "name": "search_web",
+          "args": {
+            "query": "\"prerequisite\" \"knowledge graph\" \"conversational\" OR \"dialogue\" \"tutoring\" \"knowledge tracing\" OR \"cognitive diagnosis\" LLM 2024 2025 2026"
+          }
+        },
+        {
+          "callId": "tc-2",
+          "name": "search_web",
+          "args": {
+            "query": "\"multi-concept\" OR \"multiple knowledge components\" \"dialogue\" \"tutoring\" LLM \"cognitive\" 2024 2025 2026"
+          }
+        }
+      ]
+    },
+    {
+      "id": "m-68",
+      "role": "tool",
+      "timestamp": "2026-12-10T01:34:25Z",
+      "toolName": "tool_output",
+      "toolOutput": "Created At: 2026-12-10T09:34:25+08:00\nCompleted At: 2026-12-10T09:34:26+08:00\nCreated At: 2026-12-10T09:34:25+08:00\nCompleted At: 2026-12-10T09:34:26+08:00\nOK"
+    },
+    {
+      "id": "m-69",
+      "role": "tool",
+      "timestamp": "2026-12-10T01:34:25Z",
+      "toolName": "tool_output",
+      "toolOutput": "Created At: 2026-12-10T09:34:25+08:00\nCompleted At: 2026-12-10T09:34:31+08:00\nCreated At: 2026-12-10T09:34:25+08:00\nCompleted At: 2026-12-10T09:34:31+08:00\nThe search for \"\"prerequisite\" \"knowledge graph\" \"conversational\" OR \"dialogue\" \"tutoring\" \"knowledge tracing\" OR \"cognitive diagnosis\" LLM 2024 2025 2026\" returned the following summary:\nRecent research at the intersection of Large Language Models (LLMs), knowledge graphs (KGs), and educational data mining (such as knowledge tracing and cognitive diagnosis) within conversational tutoring environments features several prominent papers and frameworks published between 2024 and 2026. \n\nKey themes, methodologies, and specific research contributions during this period include:\n\n### 1. Conversational Knowledge Tracing (KT) & Dialogue Diagnosis\n* **LLM-based Knowledge Tracing in Dialogues:** Researchers have increasingly moved beyond traditional fixed-response datasets to track student knowledge dynamically inside open-ended tutoring dialogues[1]. \n  * *Scarlatos, Baker, & Lan (LAK 2025)* investigated prompting LLMs to identify knowledge components and correctness per turn, introducing **LLMKT** to track student mastery levels over multi-turn interactions[1].\n  * *Interpretable Difficulty-Aware Conversational KT (ACL/BEA 2026)* advanced this by integrating Item Response Theory (IRT) with LLMs to simultaneously estimate changing student abilities and task/question difficulties across a dialogue transcript[2].\n* **Multi-Turn Reasoning & Cognitive Diagnosis Frameworks:**\n  * **ParLD** (AAAI 2026) introduced a preview-analyze-reason framework using multi-agent collaboration for conversational learning diagnosis[3].\n  * **DiaCDM** (ICASSP 2026) applied cognitive diagnosis to teacher-student dialogues utilizing the Initiation-Response-Evaluation (IRE) framework to yield interpretable cognitive state evaluations[3].\n\n### 2. Curriculum Prerequisite Graphs & LLM Integration\n* **Detecting Knowledge Gaps via Prerequisite Graphs:** Recent work addresses how unstructured logs fr\n<truncated 814 bytes>\nallucinations and provides conversational explainability for why specific learning steps or prerequisite nodes are recommended next[7].\n\nSources:\n[1] [upenn.edu](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQH3jaEI_Dgpgf0LBM8Qy9mii-S139JFDM2t2QkRDmZgJB12l_9znoRdmRxpGFqgsSYzwfbj4qaJJoAEnJh-kCTGeiCHotgRpgkUpZQuzRY0HGKhPrqksmQdNOj4OPRNkeUJKwBr2c8rsmfygkxPdJNx68vdU6n7OJ1B_B4=)\n[2] [arxiv.org](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQE87bRuPrwncW3MrY1gFM6rmbJMm1qWk59AmR_xfCttgzeTTvzbervymBesM7ELaGzy_72svTnXrezq9D3u1-Erskzk1UUKKOkGlQ18xDUKijk0m7uZ)\n[3] [semanticscholar.org](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEk21BCa7SpNWCnk0ZO2SVlnV0O5pDwRIr9EdPXWaLLG_3HtoJ-1CjxHc3aM1LfGUaqUGkOMtLuR53SCXiWDYhTZwMaKqQlLv4BEBr9Db-eKjlDcmoza2fyq50o8Mxlvuy95i6cw1vbiXDLLR8ILEJkgl8JqnQLlGB0YwmpJhcEWvZUHmXG-owtLu6hvreQ_4LmB4r7JSZDNoWM7fAkQKRzY1zvinCqW2VWxUig8znKAWEdrdNmrbaPBDLRcjWOWZMGnctwyV69)\n[4] [researchgate.net](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQG3SWNsJtOzUTDbeHV8Il9dmBDwJP7gl0ERkemyorNGai1kRmTJ1KerlHynrOx1Ui7dvBdg41AK0I2fKXkxlI_363XgLw5w9aFr0vfJoti4vCfODiWBXN2dp72mRRi1ZHlKK3htQMfJSCCNa70fnBHwbpoGibiQvGV-PAcamWFnI1Wqhldf6d6Is2F49z7qhMX0-ffb5nPsmmqz8lMeYlPyHdU4htdCdkQpDLTO3k8AC4l47qQMHtEdgdMOEBzYsW6zRBxyk2tfcNMa)\n[5] [arxiv.org](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFTsfvz6IrNsX0P25a-1b6lJPayQmlmx1ol-N7xWgeOfzFYDFrfzz6y0dL_2uZtG-cOdGe-7tZNh9ImGn5_BFe3LyVyp-exZZPhtY4-dgq2Z-s2edaE4BcW)\n[6] [arxiv.org](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQE4-m8lBObrSOnqhpnpQnShhXcCzNmmyOx5YfVr9oYTRJ4MSPqRZw4GYcTEBxM4gxy-dyDJyUjDh3s-yOtSLo2sSyT9Hi644kBHJXl6j53JbkPMOP9K)\n[7] [ceur-ws.org](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQExKW--N-lBdrj4xmhADuNkHIQV6jD8YQnn98zJiJh_odzrebwE_e10dfnG0t8qMjBOJP2fO9eWhJdD6pqgI3IZU-AhKJNWZOySLdgdS7mQ0xcgI-ecj_8XhbZlaZoRYcRuwRkl)\n\nNote: Source URLs are HTTP redirects; check where they resolve if you need the direct link."
+    },
+    {
+      "id": "m-70",
+      "role": "tool",
+      "timestamp": "2026-12-10T01:34:26Z",
+      "toolName": "tool_output",
+      "toolOutput": "Created At: 2026-12-10T09:34:26+08:00\nCompleted At: 2026-12-10T09:34:35+08:00\nCreated At: 2026-12-10T09:34:26+08:00\nCompleted At: 2026-12-10T09:34:35+08:00\nThe search for \"\"multi-concept\" OR \"multiple knowledge components\" \"dialogue\" \"tutoring\" LLM \"cognitive\" 2024 2025 2026\" returned the following summary:\nRecent research at the intersection of **Large Language Models (LLMs)**, **dialogue-based tutoring**, and **cognitive state modeling (tracking multiple knowledge components or multi-concept mastery)** highlights several prominent directions and frameworks emerging between 2024 and 2026:\n\n### 1. Conversational Knowledge Tracing (KT) & Multi-Concept Tracking\nTraditional knowledge tracing focused on sequential, single-step problem logs (correct/incorrect binary inputs). However, recent work adapts KT for multi-turn, open-ended **tutor-student dialogues** where multiple knowledge components (KCs) or concepts are targeted simultaneously:\n* **Interpretable Difficulty-Aware Knowledge Tracing (2026):** Recent frameworks integrate cognitive theories—such as Item Response Theory (IRT)—with LLMs to evaluate student mastery across turns. Rather than relying entirely on opaque LLM latent spaces, these models explicitly map dialogic interactions to student abilities and changing task/concept difficulties[1].\n* **Multi-Component Mastery in Dialogues (e.g., Scarlatos et al., 2024; referenced in recent 2025/2026 surveys):** Research has investigated fine-tuning LLMs (such as variants of Llama) to perform conversational knowledge tracing, parsing student utterances to simultaneously update mastery profiles across *multiple* interdependent knowledge components during math and STEM tutoring dialogues[2].\n\n### 2. Multi-Agent Architectures for Centralized Learner Modeling\nSingle-turn or unmanaged LLM prompts often lack a persistent representation of a student’s multi-concept proficiency, causing them to drift or give misaligned hints[3]. Recent 2026 architectures address this via **orchestrated multi-agent systems**:\n* **Cent\n<truncated 1247 bytes>\ng on unconstrained generative guesses[5].\n* **Cognitive Variables and Scaffolding:** Research explores operationalizing cognitive and psychological constructs—such as Berlyne’s collative variables (novelty, conflict, and uncertainty) or constructivist knowledge-building frameworks—into LLM dialogue policies to dynamically alter tutoring strategies based on the student's multi-concept grasp[6][7].\n\nSources:\n[1] [arxiv.org](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGAHyrv3dGJ_QbVVhxMqE8GzrgZVM-3kQS5IINihJ1YBymUE0MxYdBaGmYmb3-N972DoIobtnbiJaClSzksUQWXOLNOTGxiBi6LREtXy6qP5wtXsMucZBAW)\n[2] [ijcai.org](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQG4O0esrMfZX9u3ANMq_cvJih3kYbC68Ln2j4uR_qotIiJREtPv5uw9AElHN1SiEQXWhjT-hHew6-r_47sKnWFMisbUsFb5TU2arXj4kZIaLuq_GJ8h3J2w5c3E)\n[3] [aclanthology.org](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFsPhbvB8kGhP9vns2PB-QDoU4RskLl6WU7bMShn8s0FwgepJ0ZkluMp362yoVHvrOM8NpLpxjMu-BdcNg_2uQRYCjvYqRg66tQZOg30shF074PpjOplepJVXB5m4BwxWg=)\n[4] [arxiv.org](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGihL-lIRLTsJ1SRj8NHGTM_9d36PxF4Cumv2GAMAhJNkCbfk1xxtiNZy-9eHYToe8PXGM7UTjWkHScOz0cR1w7BdiZ9v2FH1jMWx9qDRkbVuV4QVOtgw==)\n[5] [apsce.net](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGWTEfUy0tiB_iCdUm-zMzr0z4ewAa2yujEMbdfLbFpXoT92Ifw8FwQ_qxotBWesmm-JL_DgaK56lJqQlw4MExHI3vTJmRbYNnpGe6ucUZzEe6b8XtlOFwgyxn5sRRFyFXYHw42e5ygf5g8RCd7DExW0rwQwyFCU1I=)\n[6] [arxiv.org](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGcpP48Kis19twh5najgDmnba4qk4hL9diVRfcYH-ZJjcdfIMwEID2jMM1QQco1B_Vq2h4m9OsZQC-3TPbDdET-ZMlG1UyfgqPRwNXD8wjbXHcy9WT7IOdv)\n[7] [haridecoded.com](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEEzfro0ZrCMWtK1IHGY4SPEjZ3gd1AR_y50tPK18TUeCWKWVvSh8pXOXvCW2427QwMnKaROoP6xiJc2m-tGRYsQUvOZHhnJ2xR7d5RWNjBLZG3qwgAGXywYeDQE9ihF3icQau9JkMQ9lcvY-PIUBua)\n\nNote: Source URLs are HTTP redirects; check where they resolve if you need the direct link."
+    },
+    {
+      "id": "m-71",
+      "role": "assistant",
+      "timestamp": "2026-12-10T01:34:35Z",
+      "model": "gemini-4-neon-medium",
+      "content": "**有，而且分两个阶段**：在**传统刷题日志**里已经做了十几年非常成熟；在 **LLM 多轮对话教学**里则是 2024–2026 年刚火起来的细分方向。\n\n给你把代表工作理清楚，顺便看清它们还卡在哪里：\n\n---\n\n### 一、传统刷题领域的“多知识点建模”（非常成熟）\n这类工作处理的是海量 0/1 做题记录，核心是利用题-知识点矩阵（Q-Matrix）和知识点关系图做联合建模：\n- **认知诊断（CDM）**：DINA、NCD、**RCD**（Relation-map driven Cognitive Diagnosis，引入知识点先修/相似关系图）、KaNCD；\n- **图知识追踪（Graph KT）**：**GKT**（Graph-based Knowledge Tracing）、PEBG、HGKT；\n- **知识空间与贝叶斯网络**：**ALEKS**（KST 先修偏序图）、**Andes**（动态贝叶斯网络）。\n\n> **共同局限**：吃的是离散题库作答日志，无法直接用于开放式自然语言对话。\n\n---\n\n### 二、LLM 对话教学领域的“多知识点建模”（2024–2026 最新进展）\n\n目前主要有三类代表性工作：\n\n1. **对话式多知识点追踪 / 诊断（Passive Multi-KC Tracking）**\n   - **LLMKT**（Scarlatos et al., LAK 2025）：从多轮数学/STEM 辅导对话中同时抽取多个相关知识点（KCs）与每轮对错，更新多知识点掌握度。\n   - **DiaCDM**（ICASSP 2026）：把认知诊断引入师生对话，基于 IRE（提问-回应-评价）结构输出可解释的多知识点认知状态。\n   - **Difficulty-Aware Conversational KT**（BEA 2026）：结合 IRT 与 LLM，在多轮对话中同时建模学生能力与多概念任务难度。\n2. **先修知识图谱 + 对话盲区定位**\n   - **RPKT（Recursive Prerequisite Knowledge Tracing, 2025）**：利用对话 AI 实时**递归追问先修概念**，一路顺藤摸瓜直到定位学生的知识边界，再定制补漏路径。\n   - **课程先修图谱映射**：将学生在 AI 助教里的自由提问映射到课程先修知识图谱（Curriculum Prerequisite Graph），定位个体或群体的知识缺口。\n3. **多智能体集中式多概念状态管理**\n   - **IntelliCode（2026）**：用多智能体围绕一个共享的、版本化的多技能学习者状态（StateGraph）协同做技能评估与课程选择。\n   - **DT4-Coding**：将经典约束建模（CBM）与 LLM 对话结合，用于编程领域的多概念错因追踪。\n\n---\n\n### 三、那这些“多知识点对话建模”工作还缺什么？（你的真正切入点）\n\n把上面这些最新论文放一起对比，你会发现一个很明显的断层：\n\n1. **大部分（LLMKT、DiaCDM）是“被动旁观”**：学生聊到哪 2 个知识点就只更新哪 2 个，对整门课其余 80%–90% 未聊到的知识点无能为力，也没有用认知状态去主动反向控制教学。\n2. **做先修追问的（如 RPKT）容易变成“连环审讯”**：遇到卡壳就一路递归往下挖先修，容易打断正常教学节奏；而且缺少显式的**认知不确定度 $u$** 来衡量“问哪个点信息增益最大”。\n3. **缺少“先修图谱概率外推 + 误解防覆盖护栏 + 非侵入式 EVI 主动探测”的统一闭环**：\n   - 你不是只把对话映射到图谱上，而是用**显式 Beta 不确定度 $u$** 决定什么时候该顺口探、探哪个高杠杆枢纽点；\n   - 向上外推先修时有**已确认误解护栏**防止误覆写；\n   - 教学策略上有**纠偏优先护栏**（有活跃误解或低掌握时暂缓探测），避免把教学对话变成考试审讯。\n\n**总结一句话**：多知识点建模早就有人在做，但在**开放对话里把“显式不确定度 + 先修图谱外推 + 不打断教学的 EVI 主动探测 + 跨轮复核”做成紧耦合闭环**，依然是一个非常清晰、站得住脚的细分创新点。",
+      "thinking": "Traditional knowledge tracing models and cognitive diagnosis frameworks provide robust multi-concept modeling baselines established over the past decade. Recent conversational educational literature introduces dedicated dialogue tracking approaches like LLMKT to map student progress across multiple concepts during dynamic interactions."
     }
   ],
-  "publishedAt": "2026-12-10T01:26:31.314Z",
+  "publishedAt": "2026-12-10T01:37:08.456Z",
   "publishedDate": "2026-12-10",
   "redactionStats": {
     "totalRedactions": 116,
