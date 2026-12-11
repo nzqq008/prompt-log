@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-11T06:56:10.905Z",
+  "updatedAt": "2026-12-11T09:05:14.316Z",
   "sessions": [
     {
       "id": "ag-5828e1c0-ab16-498c-8fac-aaf592671fdf",
@@ -13,22 +13,22 @@
       "model": "gemini-4-neon-medium",
       "date": "2026-12-10",
       "createdAt": "2026-12-10T08:50:08Z",
-      "updatedAt": "2026-12-11T01:42:57Z",
-      "publishedAt": "2026-12-11T06:56:10.901Z",
+      "updatedAt": "2026-12-11T09:02:40Z",
+      "publishedAt": "2026-12-11T09:05:14.314Z",
       "publishedDate": "2026-12-11",
       "stats": {
-        "userMessages": 7,
-        "assistantMessages": 7,
-        "toolCalls": 0,
-        "thinkingBlocks": 7,
-        "totalTokens": 880258
+        "userMessages": 10,
+        "assistantMessages": 12,
+        "toolCalls": 2,
+        "thinkingBlocks": 11,
+        "totalTokens": 1158543
       },
       "sourceStats": {
-        "userMessages": 81,
-        "assistantMessages": 95,
-        "toolCalls": 30,
-        "thinkingBlocks": 92,
-        "totalTokens": 880258
+        "userMessages": 84,
+        "assistantMessages": 100,
+        "toolCalls": 32,
+        "thinkingBlocks": 96,
+        "totalTokens": 1158543
       },
       "selectedTurnIndices": [
         73,
@@ -37,34 +37,13 @@
         77,
         78,
         79,
-        80
+        80,
+        81,
+        82,
+        83
       ],
-      "totalSourceTurns": 81,
+      "totalSourceTurns": 84,
       "redactionCount": 0
-    },
-    {
-      "id": "ag-e7c9f4e2-d7b6-4a99-a1b6-9483dea3e7e1",
-      "source": "antigravity",
-      "sourceId": "e7c9f4e2-d7b6-4a99-a1b6-9483dea3e7e1",
-      "title": "请帮我整理Conversational Learning Diagnosis via Reasoning Multi-Turn …",
-      "summary": "",
-      "tags": [
-        "Antigravity"
-      ],
-      "model": "gemini-4-neon-medium",
-      "date": "2026-12-09",
-      "createdAt": "2026-12-09T11:13:39Z",
-      "updatedAt": "2026-12-10T01:34:35Z",
-      "publishedAt": "2026-12-10T01:37:08.456Z",
-      "publishedDate": "2026-12-10",
-      "stats": {
-        "userMessages": 13,
-        "assistantMessages": 22,
-        "toolCalls": 36,
-        "thinkingBlocks": 21,
-        "totalTokens": 235591
-      },
-      "redactionCount": 116
     },
     {
       "id": "ag-e6cbe999-be6b-46a3-bed9-c2dbc0e7ced4",
@@ -78,17 +57,59 @@
       "model": "gemini-4-neon-medium",
       "date": "2026-12-09",
       "createdAt": "2026-12-09T12:24:13Z",
-      "updatedAt": "2026-12-10T01:01:36Z",
-      "publishedAt": "2026-12-10T01:06:29.273Z",
-      "publishedDate": "2026-12-10",
+      "updatedAt": "2026-12-10T08:01:26Z",
+      "publishedAt": "2026-12-11T09:05:08.915Z",
+      "publishedDate": "2026-12-11",
       "stats": {
-        "userMessages": 8,
-        "assistantMessages": 43,
-        "toolCalls": 73,
-        "thinkingBlocks": 30,
-        "totalTokens": 297522
+        "userMessages": 10,
+        "assistantMessages": 71,
+        "toolCalls": 119,
+        "thinkingBlocks": 47,
+        "totalTokens": 575967
       },
-      "redactionCount": 49
+      "sourceStats": {
+        "userMessages": 10,
+        "assistantMessages": 71,
+        "toolCalls": 119,
+        "thinkingBlocks": 47,
+        "totalTokens": 575967
+      },
+      "selectedTurnIndices": null,
+      "totalSourceTurns": 10,
+      "redactionCount": 108
+    },
+    {
+      "id": "ag-e7c9f4e2-d7b6-4a99-a1b6-9483dea3e7e1",
+      "source": "antigravity",
+      "sourceId": "e7c9f4e2-d7b6-4a99-a1b6-9483dea3e7e1",
+      "title": "请帮我整理Conversational Learning Diagnosis via Reasoning Multi-Turn …",
+      "summary": "",
+      "tags": [
+        "Antigravity"
+      ],
+      "model": "gemini-4-neon-medium",
+      "date": "2026-12-09",
+      "createdAt": "2026-12-09T11:13:39Z",
+      "updatedAt": "2026-12-10T08:01:47Z",
+      "publishedAt": "2026-12-11T09:05:08.880Z",
+      "publishedDate": "2026-12-11",
+      "stats": {
+        "userMessages": 24,
+        "assistantMessages": 42,
+        "toolCalls": 46,
+        "thinkingBlocks": 34,
+        "totalTokens": 610865
+      },
+      "sourceStats": {
+        "userMessages": 24,
+        "assistantMessages": 42,
+        "toolCalls": 46,
+        "thinkingBlocks": 34,
+        "totalTokens": 610865
+      },
+      "selectedTurnIndices": null,
+      "totalSourceTurns": 24,
+      "redactionCount": 128
     },
     {
       "id": "ag-575a8e4f-db42-4abf-a379-20631ccd100a",
