@@ -1,6 +1,47 @@
 {
-  "updatedAt": "2026-12-10T01:37:08.458Z",
+  "updatedAt": "2026-12-11T06:56:10.905Z",
   "sessions": [
+    {
+      "id": "ag-5828e1c0-ab16-498c-8fac-aaf592671fdf",
+      "source": "antigravity",
+      "sourceId": "5828e1c0-ab16-498c-8fac-aaf592671fdf",
+      "title": "分析一下这个对话，讲的对不对。这四个模块形成的闭环是否合理。 模块 1：语义感知 + Beta-BKT 信念滤波（课前诊断） 输…",
+      "summary": "",
+      "tags": [
+        "Antigravity"
+      ],
+      "model": "gemini-4-neon-medium",
+      "date": "2026-12-10",
+      "createdAt": "2026-12-10T08:50:08Z",
+      "updatedAt": "2026-12-11T01:42:57Z",
+      "publishedAt": "2026-12-11T06:56:10.901Z",
+      "publishedDate": "2026-12-11",
+      "stats": {
+        "userMessages": 7,
+        "assistantMessages": 7,
+        "toolCalls": 0,
+        "thinkingBlocks": 7,
+        "totalTokens": 880258
+      },
+      "sourceStats": {
+        "userMessages": 81,
+        "assistantMessages": 95,
+        "toolCalls": 30,
+        "thinkingBlocks": 92,
+        "totalTokens": 880258
+      },
+      "selectedTurnIndices": [
+        73,
+        74,
+        75,
+        77,
+        78,
+        79,
+        80
+      ],
+      "totalSourceTurns": 81,
+      "redactionCount": 0
+    },
     {
       "id": "ag-e7c9f4e2-d7b6-4a99-a1b6-9483dea3e7e1",
       "source": "antigravity",
